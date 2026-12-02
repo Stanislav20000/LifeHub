@@ -1,0 +1,29 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model User {
+ id String @id @default(cuid())
+ email String @unique
+ passwordHash String
+ name String @default("Пользователь")
+ createdAt DateTime @default(now())
+ records Record[]
+}
+model Record {
+ id String @id @default(cuid())
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ section Section
+ title String
+ amount Decimal? @db.Decimal(15,2)
+ category String?
+ description String? @db.Text
+ date DateTime @default(now())
+ completed Boolean @default(false)
+ target Float?
+ unit String?
+ metadata Json?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([userId,section,date])
+}
+enum Section { BUDGET HABITS TASKS CALENDAR GOALS HEALTH JOURNAL NOTES }

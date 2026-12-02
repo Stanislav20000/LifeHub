@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lifehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lifehub_dev_password}
+      POSTGRES_DB: lifehub
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - lifehub_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifehub"]
+      interval: 5s
+      retries: 10
+  app:
+    profiles: ["full"]
+    build: .
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgresql://lifehub:${POSTGRES_PASSWORD:-lifehub_dev_password}@postgres:5432/lifehub?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  lifehub_db:
